@@ -1,0 +1,78 @@
+# Hangi Mono build plan for Iosevka.
+# build.sh copies this file to Iosevka's private-build-plans.toml.
+# Variant names: https://github.com/be5invis/Iosevka/blob/main/doc/character-variants.md
+
+[buildPlans.HangiMono]
+family = "Hangi Mono"
+spacing = "normal"
+serifs = "sans"
+exportGlyphNames = true          # kitty needs glyph names to render ligatures
+webfontFormats = ["WOFF2"]
+
+[buildPlans.HangiMono.variants.design]
+a = "double-storey-serifless"
+g = "single-storey-serifless"
+e = "flat-crossbar"
+f = "flat-hook-serifless"
+t = "flat-hook"
+j = "flat-hook-serifed"
+capital-j = "flat-hook-serifless"
+r = "compact-serifless"
+k = "straight-serifless"
+y = "straight-serifless"
+i = "serifed"                    # i, l, I, 1, 0 and | must all look different
+l = "tailed"
+capital-i = "serifed"
+one = "base"
+zero = "dotted"                  # the round dot is the moon
+asterisk = "hex-mid"             # operators sit centered on the lowercase
+at = "fourfold"
+brace = "curly"
+tittle = "square"                # hanko: dots on i and j are seal squares
+diacritic-dot = "square"
+punctuation-dot = "square"
+
+[buildPlans.HangiMono.variants.italic]
+a = "single-storey-tailed"       # cursive italic; scripts/brush.py tapers its hook ends
+f = "tailed"
+k = "cursive-serifless"
+y = "cursive-serifless"
+i = "tailed"
+l = "tailed"
+
+[buildPlans.HangiMono.ligations]
+inherits = "default-calt"
+
+[buildPlans.HangiMono.weights.Regular]
+shape = 400
+menu = 400
+css = 400
+
+[buildPlans.HangiMono.weights.Bold]
+shape = 700
+menu = 700
+css = 700
+
+[buildPlans.HangiMono.slopes.Upright]
+angle = 0
+shape = "upright"
+menu = "upright"
+css = "normal"
+
+[buildPlans.HangiMono.slopes.Italic]
+angle = 9.4
+shape = "italic"
+menu = "italic"
+css = "italic"
+
+[buildPlans.HangiMono.widths.Normal]
+shape = 600                      # 0.6 em per cell, like JetBrains Mono
+menu = 5
+css = "normal"
+
+[buildPlans.HangiMono.namingOverride]
+copyright = "Copyright 2015-2026 Renzhi Li (Iosevka). Copyright 2026 The Hangi Project Authors."
+description = "Hangi Mono is a monospaced font built from Iosevka for the karazuri color themes."
+license = "This Font Software is licensed under the SIL Open Font License, Version 1.1."
+licenseURL = "https://openfontlicense.org"
+version = "0.1.0"

@@ -1,0 +1,113 @@
+name: Release
+
+# Builds Hangi Mono and publishes a GitHub release with the zips.
+# Start it from Actions > Release > Run workflow. Only people with admin access
+# to this repository can release. Owners of the karazuri organization have
+# admin access to every repository, so they can always release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, like 0.2.0. The release tag becomes v0.2.0."
+        required: true
+        type: string
+      prerelease:
+        description: "Mark the release as a pre-release"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Dry run: build and upload the zips as workflow artifacts, but publish no release"
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check who and what
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only admins can release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ACTOR: ${{ github.triggering_actor }}
+        run: |
+          permission=$(gh api "repos/$REPO/collaborators/$ACTOR/permission" --jq .permission)
+          if [ "$permission" != "admin" ]; then
+            echo "::error::$ACTOR has $permission access to $REPO. Only admins can create a release."
+            exit 1
+          fi
+
+      - name: Check the version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The version must look like 1.2.3. Got '$VERSION'."
+            exit 1
+          fi
+          if gh api "repos/$REPO/git/ref/tags/v$VERSION" >/dev/null 2>&1; then
+            echo "::error::Tag v$VERSION already exists. Pick a new version."
+            exit 1
+          fi
+
+  release:
+    name: Build and release
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ttfautohint and fontforge
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ttfautohint fontforge python3-fontforge
+
+      - name: Build
+        env:
+          HANGI_VERSION: ${{ inputs.version }}
+        run: ./build.sh
+
+      - name: Upload the build (dry run)
+        if: inputs.dry_run
+        uses: actions/upload-artifact@v4
+        with:
+          name: hangi-mono-${{ inputs.version }}
+          path: |
+            dist/*.zip
+            dist/specimen.html
+
+      - name: Publish the release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          flags=()
+          if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
+          gh release create "v$VERSION" dist/*.zip dist/specimen.html \
+            --target "$GITHUB_SHA" \
+            --title "Hangi Mono $VERSION" \
+            --generate-notes \
+            "${flags[@]}"
