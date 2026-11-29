@@ -66,13 +66,17 @@ To change a letter, set its variant in `build-plans.toml`. Iosevka lists every v
 
 Releases are built on GitHub, not on a laptop.
 
-1. Open **Actions**, pick **Release**, and click **Run workflow**.
+1. Open **Actions**, pick **Release**, and click **Run workflow** on `main`.
 2. Enter the version, like `0.2.0`. The release tag becomes `v0.2.0`.
-3. Tick **Dry run** to build without publishing. The zips then appear as an artifact on the workflow run.
+3. When the build finishes, the run waits for approval. A reviewer of the `release` environment opens the run, clicks **Review deployments**, and approves it. The release is then published.
+
+Tick **Dry run** to build without publishing. A dry run needs no approval. In every run the zips appear as an artifact on the workflow run for 14 days.
 
 The first job stops unless the person who started the run has admin access to this repository. Owners of the karazuri organization have admin access to every repository. The job also stops if the version is not in `1.2.3` form or its tag already exists.
 
-The build job runs `./build.sh` with `HANGI_VERSION` set to the version, so the fonts carry that version without a commit. The release gets the zips, the specimen page and notes generated from the commits since the last release. The version in `build-plans.toml` only applies to local builds.
+The publish step runs in the `release` environment, set up in **Settings > Environments**. Its rules require a reviewer's approval and allow it only from `main`. GitHub enforces those rules itself, so a changed copy of the workflow on another branch cannot publish.
+
+The build runs `./build.sh` with `HANGI_VERSION` set to the version, so the fonts carry that version without a commit. The release gets the zips, the specimen page and notes generated from the commits since the last release. The version in `build-plans.toml` only applies to local builds.
 
 ## License
 
